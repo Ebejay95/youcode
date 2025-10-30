@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bankcli"
+version = "0.2.0"
+description = "JSON-basiertes Banking-CLI mit Personen, Konten und Transaktionen (MVC-Refactor)"
+authors = [{name = "you"}]
+requires-python = ">=3.9"
+readme = "README.md"
+license = {text = "MIT"}
+
+[project.scripts]
+bankcli = "bankcli.__main__:main"

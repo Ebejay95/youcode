@@ -1,0 +1,2 @@
+[console_scripts]
+bankcli = bankcli.__main__:main

@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Right-Hand-Rule Maze Demo</title>
+    <style>
+        :root {
+            --bg: #0b0f14;
+            --panel: #121820;
+            --ink: #e8eef6;
+            --muted: #a7b4c8;
+            --accent: #7cc3ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font: 16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+            color: var(--ink);
+            background: linear-gradient(180deg, #0b0f14, #0e141d 60%, #0b0f14);
+        }
+
+        header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #1e2a38;
+            background: rgba(18, 24, 32, .7);
+            backdrop-filter: blur(6px);
+            position: sticky;
+            top: 0;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: .2px;
+        }
+
+        main {
+            max-width: 980px;
+            margin: 24px auto;
+            padding: 0 16px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid #1e2a38;
+            border-radius: 16px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+            overflow: hidden;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .controls {
+            padding: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1e2a38;
+        }
+
+        .controls .row {
+            gap: 8px;
+        }
+
+        button {
+            appearance: none;
+            border: none;
+            background: #192330;
+            color: var(--ink);
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            letter-spacing: .2px;
+        }
+
+        button:hover {
+            background: #203044;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .primary {
+            background: #234b6f;
+        }
+
+        .primary:hover {
+            background: #285b89;
+        }
+
+        .danger {
+            background: #4a1f2a;
+        }
+
+        .danger:hover {
+            background: #5d2635;
+        }
+
+        .small {
+            padding: 8px 10px;
+            font-size: 14px;
+        }
+
+        label {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        input[type="range"] {
+            width: 160px;
+        }
+
+        .status {
+            padding: 12px 14px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: #0a0f15;
+        }
+
+        .hint {
+            padding: 14px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .badge {
+            padding: 2px 8px;
+            border: 1px solid #2a3a4f;
+            border-radius: 999px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-right: 6px;
+            border: 1px solid #0006;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Labyrinth – „rechte Hand an der Wand“ (Right-Hand-Rule)</h1>
+    </header>
+    <main>
+        <section class="card">
+            <div class="controls">
+                <div class="row">
+                    <button id="btn-step" class="primary">Schritt</button>
+                    <button id="btn-auto">Auto ▶</button>
+                    <button id="btn-reset" class="danger">Reset</button>
+                    <button id="btn-rotate" class="small">Start-Richtung ↻</button>
+                </div>
+                <div class="row">
+                    <label>Tempo <span id="speedLabel" class="badge">4×/s</span></label>
+                    <input id="speed" type="range" min="1" max="20" value="4" />
+                </div>
+            </div>
+            <canvas id="view" width="720" height="720"></canvas>
+            <div class="status" id="status"></div>
+            <div class="hint">
+                <div class="legend">
+                    <span class="swatch" style="background:#2b3c52"></span>Wand
+                    <span class="swatch" style="background:#0f2435"></span>Weg
+                    <span class="swatch" style="background:#18b3a4"></span>Start (S)
+                    <span class="swatch" style="background:#d8931a"></span>Ziel (E)
+                    <span class="swatch" style="background:#7cc3ff"></span>Aktueller Pfad
+                    <span class="swatch" style="background:#5b8fd1"></span>Besuchte Felder
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="hint">
+                <strong>So funktioniert’s (allgemein, 4 Punkte):</strong><br />
+                1) <em>Eingabe</em>: Gitter mit Wänden, Start, Ziel. &nbsp;
+                2) <em>Verarbeitung</em>: Behalte eine Laufrichtung bei und versuche der Reihe nach: rechts, geradeaus,
+                links, rückwärts. &nbsp;
+                3) <em>Ausgabe</em>: Pfad zum Ziel. &nbsp;
+                4) <em>Zweck</em>: Einfache Regel, die bei „wandzusammenhängenden“ Labyrinthen den Ausgang findet.
+                <br /><br />
+                <details>
+                    <summary>Eigene Map nutzen / SVG-Hintergrund</summary>
+                    <ol>
+                        <li>Bearbeite unten im Code die Konstante <code>MAZE</code> (Strings) für dein Gitter.</li>
+                        <li>Optional: Lege <code>Maze_simple.svg</code> neben diese HTML-Datei und hebe den Kommentar
+                            bei
+                            <code>// drawSvgBackground(ctx)</code> auf, um die SVG als Hintergrund einzublenden (nur
+                            Deko).
+                        </li>
+                    </ol>
+                </details>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /* ===== 1) Maze-Definition (einfach editierbar) =============================
+           Zeichen: '█' = Wand, ' ' = Weg, 'S' = Start, 'E' = Ziel
+           Alle Zeilen müssen gleich lang sein. Passe dieses Array an deine Map an.
+        ============================================================================ */
+        const MAZE = [
+        "██████████████████████",
+        "█S                   █",
+        "███ ████████████████ █",
+        "█   █                █",
+        "█ ███ ██████████████ █",
+        "█   █      █         █",
+        "█████ ████████████████",
+        "█            █       █",
+        "█ ████████ ███ █████ █",
+        "█        █        █E █",
+        "██████████████████████"
+        ];
+
+        // Canvas & Render-Settings
+        const canvas = document.getElementById('view');
+        const ctx = canvas.getContext('2d');
+        const rows = MAZE.length;
+        const cols = MAZE[0].length;
+        const CELL = Math.floor(Math.min(canvas.width / cols, canvas.height / rows));
+        const MARGIN_X = Math.floor((canvas.width - cols * CELL) / 2);
+        const MARGIN_Y = Math.floor((canvas.height - rows * CELL) / 2);
+
+        // Directions (dx,dy) in Reihenfolge: Norden, Osten, Süden, Westen
+        const DIRS = [
+            { dx: 0, dy: -1, name: 'N' },
+            { dx: 1, dy: 0, name: 'O' },
+            { dx: 0, dy: 1, name: 'S' },
+            { dx: -1, dy: 0, name: 'W' }
+        ];
+
+        let start = findChar('S');
+        let goal = findChar('E');
+        let pos = { ...start };
+        let dirIx = 1; // Start-Blickrichtung (0=N,1=O,2=S,3=W)
+        let visited = new Set([key(pos.x, pos.y)]);
+        let path = [{ ...pos }];
+        let steps = 0;
+        let running = false;
+        let timer = null;
+        let speed = 4; // steps per second
+
+        function key(x, y) { return `${x},${y}`; }
+        function inBounds(x, y) { return y >= 0 && y < rows && x >= 0 && x < cols; }
+        function at(x, y) { return MAZE[y][x]; }
+        function isWall(x, y) { return !inBounds(x, y) || at(x, y) === '█'; }
+
+        function findChar(ch) {
+            for (let y = 0; y < rows; y++) {
+                const ix = MAZE[y].indexOf(ch);
+                if (ix !== -1) return { x: ix, y };
+            }
+            throw new Error(`Zeichen ${ch} nicht gefunden`);
+        }
+
+        /* Right-Hand-Rule: versuche rechts, geradeaus, links, rückwärts */
+        function step() {
+            if (reachedGoal()) return;
+            const order = [+1, 0, -1, +2]; // relative Drehung: rechts, gerade, links, umdrehen
+            for (const rel of order) {
+                const ndir = ((dirIx + rel) % 4 + 4) % 4;
+                const nx = pos.x + DIRS[ndir].dx;
+                const ny = pos.y + DIRS[ndir].dy;
+                if (!isWall(nx, ny)) {
+                    dirIx = ndir;
+                    pos = { x: nx, y: ny };
+                    steps++;
+                    visited.add(key(pos.x, pos.y));
+                    path.push({ ...pos });
+                    render();
+                    return;
+                }
+            }
+        }
+
+        function reachedGoal() { return pos.x === goal.x && pos.y === goal.y; }
+
+        function reset(simplyRotate = false) {
+            if (!simplyRotate) {
+                start = findChar('S');
+                goal = findChar('E');
+                pos = { ...start };
+                path = [{ ...pos }];
+                steps = 0;
+                visited = new Set([key(pos.x, pos.y)]);
+            }
+            render();
+        }
+
+        function rotateStartDir() {
+            dirIx = (dirIx + 1) % 4;
+            reset(true);
+        }
+
+        function startAuto() {
+            if (running) return;
+            running = true;
+            tick();
+        }
+        function stopAuto() {
+            running = false;
+            if (timer) { clearTimeout(timer); timer = null; }
+        }
+        function tick() {
+            if (!running) return;
+            if (!reachedGoal()) {
+                step();
+                const delay = Math.max(25, 1000 / Math.max(1, speed));
+                timer = setTimeout(tick, delay);
+            } else {
+                stopAuto();
+            }
+        }
+
+        /* ===== 2) Rendering ====================================================== */
+        function drawCell(x, y, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(MARGIN_X + x * CELL, MARGIN_Y + y * CELL, CELL, CELL);
+        }
+
+        function drawGrid() {
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    const ch = MAZE[y][x];
+                    if (ch === '█') drawCell(x, y, '#2b3c52'); // wall
+                    else drawCell(x, y, '#0f2435'); // floor
+                }
+            }
+        }
+
+        function drawStartGoal() {
+            drawCell(start.x, start.y, '#18b3a4');
+            drawCell(goal.x, goal.y, '#d8931a');
+        }
+
+        function drawVisited() {
+            ctx.fillStyle = '#5b8fd1';
+            visited.forEach(k => {
+                const [x, y] = k.split(',').map(Number);
+                if (!(x === start.x && y === start.y) && !(x === goal.x && y === goal.y)) {
+                    ctx.globalAlpha = 0.25;
+                    drawCell(x, y, '#5b8fd1');
+                    ctx.globalAlpha = 1;
+                }
+            });
+        }
+
+        function drawPath() {
+            ctx.strokeStyle = '#7cc3ff';
+            ctx.lineWidth = Math.max(2, Math.floor(CELL * 0.25));
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            const toPx = (x, y) => [
+                MARGIN_X + x * CELL + CELL / 2,
+                MARGIN_Y + y * CELL + CELL / 2
+            ];
+            const first = path[0];
+            ctx.moveTo(...toPx(first.x, first.y));
+            for (let i = 1; i < path.length; i++) {
+                ctx.lineTo(...toPx(path[i].x, path[i].y));
+            }
+            ctx.stroke();
+
+            // Agent
+            const [ax, ay] = toPx(pos.x, pos.y);
+            ctx.beginPath();
+            ctx.arc(ax, ay, Math.max(3, CELL * 0.28), 0, Math.PI * 2);
+            ctx.fillStyle = '#7cc3ff';
+            ctx.fill();
+            // Blickrichtungspfeil
+            const dir = DIRS[dirIx];
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(ax + dir.dx * CELL * 0.35, ay + dir.dy * CELL * 0.35);
+            ctx.lineWidth = Math.max(2, Math.floor(CELL * 0.2));
+            ctx.strokeStyle = '#bfe2ff';
+            ctx.stroke();
+        }
+
+        /* Optional: SVG-Hintergrund (rein dekorativ). Lege Maze_simple.svg neben die HTML.
+           Hinweis: Für die Logik wird das Gitter oben verwendet, nicht die SVG selbst. */
+        // function drawSvgBackground(ctx){
+        //   const img = new Image();
+        //   img.onload = () => {
+        //     ctx.save();
+        //     ctx.globalAlpha = 0.15;
+        //     // Bild auf Canvas einpassen
+        // ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        //     ctx.restore();
+        //     render(true);
+        //   };
+        //   img.src = 'Maze_simple.svg';
+        // }
+
+        function render(skipClear = false) {
+            if (!skipClear) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            drawGrid();
+            drawVisited();
+            drawStartGoal();
+            drawPath();
+            updateStatus();
+        }
+
+        /* ===== 3) UI Wiring ====================================================== */
+        document.getElementById('btn-step').addEventListener('click', () => {
+            stopAuto(); step();
+        });
+        document.getElementById('btn-auto').addEventListener('click', (e) => {
+            if (running) { stopAuto(); e.target.textContent = 'Auto ▶'; }
+            else { e.target.textContent = 'Auto ⏸'; startAuto(); }
+        });
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            stopAuto(); document.getElementById('btn-auto').textContent = 'Auto ▶'; dirIx = 1; reset();
+        });
+        document.getElementById('btn-rotate').addEventListener('click', () => {
+            rotateStartDir();
+        });
+
+        const speedSlider = document.getElementById('speed');
+        const speedLabel = document.getElementById('speedLabel');
+        speedSlider.addEventListener('input', () => {
+            speed = Number(speedSlider.value);
+            speedLabel.textContent = `${speed}×/s`;
+        });
+
+        function updateStatus() {
+            const s = document.getElementById('status');
+            const dir = DIRS[dirIx].name;
+            const done = reachedGoal();
+            s.innerHTML = `
+    <span class="badge">Schritte: ${steps}</span>
+    <span class="badge">Richtung: ${dir}</span>
+    <span class="badge">Position: (${pos.x}, ${pos.y})</span>
+    ${done ? '<span class="badge">🎉 Ziel erreicht!</span>' : ''}
+  `;
+        }
+
+        // Initial render
+        render();
+        // drawSvgBackground(ctx); // <- optional aktivieren, wenn Maze_simple.svg vorhanden
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datenformate-Reiter: JSON, CSV, XML</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        pre {
+            background-color: #f1f1f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+        }
+        .tab-container {
+            display: flex;
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+        .tab {
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            background-color: #f9f9f9;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .tab.active {
+            background-color: #fff;
+            border-bottom: 1px solid #fff;
+            position: relative;
+            z-index: 1;
+        }
+        .tab-content {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 0 5px 5px 5px;
+            margin-top: -1px;
+            background-color: #fff;
+        }
+        .format-content {
+            display: none;
+        }
+        .format-content.active {
+            display: block;
+        }
+        .format-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <h1>Datenformate im Vergleich: Kundendaten</h1>
+
+    <div class="tab-container">
+        <div class="tab active" data-tab="json">JSON</div>
+        <div class="tab" data-tab="csv">CSV</div>
+        <div class="tab" data-tab="xml">XML</div>
+    </div>
+    
+    <div class="tab-content">
+        <div id="json" class="format-content active">
+            <div class="format-title">JSON (JavaScript Object Notation)</div>
+            <p>JSON organisiert Daten in einer hierarchischen, verschachtelten Struktur mit Key-Value-Paaren.</p>
+            <pre>[
+  {
+    "id": 1,
+    "vorname": "Maria",
+    "nachname": "Schmidt",
+    "email": "maria.schmidt@example.com",
+    "telefon": "030-12345678",
+    "adresse": {
+      "strasse": "Hauptstraße 10",
+      "plz": "10115",
+      "stadt": "Berlin",
+      "land": "Deutschland"
+    },
+    "kunde_seit": "2020-03-15",
+    "premium_mitglied": true
+  },
+  {
+    "id": 2,
+    "vorname": "Thomas",
+    "nachname": "Müller",
+    "email": "t.mueller@example.com",
+    "telefon": "089-87654321",
+    "adresse": {
+      "strasse": "Marienplatz 5",
+      "plz": "80331",
+      "stadt": "München",
+      "land": "Deutschland"
+    },
+    "kunde_seit": "2019-11-20",
+    "premium_mitglied": false
+  }
+]</pre>
+        </div>
+        
+        <div id="csv" class="format-content">
+            <div class="format-title">CSV (Comma-Separated Values)</div>
+            <p>CSV speichert Daten in einer flachen, tabellarischen Struktur. Komplexe Daten müssen abgeflacht werden.</p>
+            <pre>id,vorname,nachname,email,telefon,strasse,plz,stadt,land,kunde_seit,premium_mitglied
+1,Maria,Schmidt,maria.schmidt@example.com,030-12345678,"Hauptstraße 10",10115,Berlin,Deutschland,2020-03-15,true
+2,Thomas,Müller,t.mueller@example.com,089-87654321,"Marienplatz 5",80331,München,Deutschland,2019-11-20,false</pre>
+            <p><strong>Hinweis:</strong> CSV hat die verschachtelte "adresse"-Struktur abgeflacht - die Adressfelder stehen nun in der gleichen Ebene wie die anderen Kundenattribute.</p>
+        </div>
+        
+        <div id="xml" class="format-content">
+            <div class="format-title">XML (eXtensible Markup Language)</div>
+            <p>XML organisiert Daten in einer hierarchischen, baumartigen Struktur mit Tags, ähnlich wie HTML.</p>
+            <pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;kunden&gt;
+  &lt;kunde id="1"&gt;
+    &lt;vorname&gt;Maria&lt;/vorname&gt;
+    &lt;nachname&gt;Schmidt&lt;/nachname&gt;
+    &lt;email&gt;maria.schmidt@example.com&lt;/email&gt;
+    &lt;telefon&gt;030-12345678&lt;/telefon&gt;
+    &lt;adresse&gt;
+      &lt;strasse&gt;Hauptstraße 10&lt;/strasse&gt;
+      &lt;plz&gt;10115&lt;/plz&gt;
+      &lt;stadt&gt;Berlin&lt;/stadt&gt;
+      &lt;land&gt;Deutschland&lt;/land&gt;
+    &lt;/adresse&gt;
+    &lt;kunde_seit&gt;2020-03-15&lt;/kunde_seit&gt;
+    &lt;premium_mitglied&gt;true&lt;/premium_mitglied&gt;
+  &lt;/kunde&gt;
+  &lt;kunde id="2"&gt;
+    &lt;vorname&gt;Thomas&lt;/vorname&gt;
+    &lt;nachname&gt;Müller&lt;/nachname&gt;
+    &lt;email&gt;t.mueller@example.com&lt;/email&gt;
+    &lt;telefon&gt;089-87654321&lt;/telefon&gt;
+    &lt;adresse&gt;
+      &lt;strasse&gt;Marienplatz 5&lt;/strasse&gt;
+      &lt;plz&gt;80331&lt;/plz&gt;
+      &lt;stadt&gt;München&lt;/stadt&gt;
+      &lt;land&gt;Deutschland&lt;/land&gt;
+    &lt;/adresse&gt;
+    &lt;kunde_seit&gt;2019-11-20&lt;/kunde_seit&gt;
+    &lt;premium_mitglied&gt;false&lt;/premium_mitglied&gt;
+  &lt;/kunde&gt;
+&lt;/kunden&gt;</pre>
+        </div>
+    </div>
+
+    <script>
+        // Tab-Wechsel-Funktionalität
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Alle Tabs deaktivieren
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                
+                // Alle Inhalte verstecken
+                document.querySelectorAll('.format-content').forEach(c => c.classList.remove('active'));
+                
+                // Aktiven Tab und Inhalt anzeigen
+                this.classList.add('active');
+                document.getElementById(this.getAttribute('data-tab')).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

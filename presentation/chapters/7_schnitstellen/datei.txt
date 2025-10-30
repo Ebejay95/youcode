@@ -1,0 +1,1 @@
+Hallo, das ist ein Low-Level-Write-Beispiel!

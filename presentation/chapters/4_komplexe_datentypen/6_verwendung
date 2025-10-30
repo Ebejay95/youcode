@@ -1,0 +1,84 @@
+# list
+xs = [3, 1, 4]
+for v in xs:
+    print(v)
+print(len(xs))
+print(sorted(xs))
+print(sum(xs))
+print(3 in xs)
+
+# tuple
+t = (10, 20, 30)
+for v in t:
+    print(v)
+print(len(t))
+print(sorted(t))
+print(sum(t))
+print(20 in t)
+
+
+# set
+s = {3, 1, 4}
+for v in s:
+    print(v)
+print(len(s))
+print(sorted(s))
+print(3 in s)
+
+
+# dict: Iteration = Keys
+d = {"a": 1, "b": 2}
+for k in d:
+    print(k)
+print(len(d))
+print(sorted(d))      # sortiert die Keys
+print("a" in d)
+
+
+# dict: values / items
+d = {"a": 1, "b": 2}
+for v in d.values():
+    print(v)
+for k, v in d.items():
+    print(k, v)
+print(sum(d.values()))
+
+
+# enumerate
+words = ["hi", "hello", "hey"]
+for i, w in enumerate(words, start=1):
+    print(i, w)
+
+
+# zip
+a = [1, 2, 3]
+b = ["x", "y", "z"]
+for i, j in zip(a, b):
+    print(i, j)
+
+
+# any / all
+vals = [True, False, True]
+print(any(vals))
+print(all(vals))
+
+
+# map / filter (Ergebnis ist Iterator → oft in list() ziehen)
+nums = [1, 2, 3, 4, 5]
+print(list(map(lambda x: x*x, nums)))
+print(list(filter(lambda x: x % 2 == 0, nums)))
+
+
+# Casts (allgemein für iterables)
+xs = [1, 2, 2, 3]
+print(set(xs))          # Entduplizieren
+print(list(set(xs)))    # zurück zur Liste (Reihenfolge evtl. anders)
+print(tuple(xs))        # immutable Snapshot
+
+
+# sum/min/max/sorted auf beliebigen iterables (wenn vergleich-/summierbar)
+s = {5, 2, 9}
+print(min(s))
+print(max(s))
+print(sorted(s))
+print(sum(s))

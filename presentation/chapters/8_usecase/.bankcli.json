@@ -1,0 +1,50 @@
+{
+  "persons": {
+    "person_4c879f0e": {
+      "id": "person_4c879f0e",
+      "name": "Alice",
+      "email": "alice@example.com"
+    },
+    "person_a61978ae": {
+      "id": "person_a61978ae",
+      "name": "Bob",
+      "email": null
+    },
+    "person_cbc0006d": {
+      "id": "person_cbc0006d",
+      "name": "Jonathan",
+      "email": "jonathan.eberle@test.de"
+    }
+  },
+  "accounts": {
+    "account_f6b45f60": {
+      "id": "account_f6b45f60",
+      "name": "Haushalt",
+      "owners": [
+        "person_4c879f0e",
+        "person_a61978ae"
+      ],
+      "currency": "EUR"
+    }
+  },
+  "transactions": {
+    "tx_1d436c38": {
+      "id": "tx_1d436c38",
+      "account_id": "account_f6b45f60",
+      "ttype": "deposit",
+      "amount": 500.0,
+      "actor_person_id": "person_4c879f0e",
+      "timestamp": "2025-10-27T15:25:52+01:00",
+      "note": "Gehalt"
+    },
+    "tx_35b9b07e": {
+      "id": "tx_35b9b07e",
+      "account_id": "account_f6b45f60",
+      "ttype": "withdrawal",
+      "amount": 75.0,
+      "actor_person_id": "person_a61978ae",
+      "timestamp": "2025-10-27T15:26:30+01:00",
+      "note": "Einkauf"
+    }
+  }
+}

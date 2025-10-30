@@ -1,0 +1,2 @@
+noten = set([1.5, 3.0, 3.0, 2.5, 4.0])
+print(noten)
